@@ -547,6 +547,8 @@
     <a class="nav-link" href="#styles-responsividade"><span class="dot"></span>Responsividade</a>
     <a class="nav-link" href="#styles-themes"><span class="dot"></span>Themes</a>
     <a class="nav-link" href="#localstorage"><span class="dot"></span>localStorage</a>
+    <a class="nav-link" href="#react-table"><span class="dot"></span>Componente Table (React)</a>
+    <a class="nav-link" href="#react-eventos"><span class="dot"></span>Eventos e useEffect (React)</a>
   </div>
 
   <div class="nav-group">
@@ -1960,7 +1962,7 @@ app.<span class="fn">use</span>(errorHandler);</code></pre>
   <header class="part" id="parte-frontend">
     <p class="part-n">Parte 5 de 6</p>
     <h2 class="part-title">Front-end</h2>
-    <p class="part-desc">CSS responsivo e armazenamento no navegador.</p>
+    <p class="part-desc">CSS responsivo, armazenamento no navegador e componentes e eventos em React.</p>
   </header>
 
   <!-- ═══ STYLES ═══ -->
@@ -2634,6 +2636,294 @@ storage.<span class="fn">set</span>&lt;<span class="cls">Preferencias</span>&gt;
       <li><span class="step-n">3</span>No menu lateral, clique em <strong>Local Storage</strong> e selecione a origem.</li>
       <li><span class="step-n">4</span>Você verá todas as chaves e valores — pode editar ou deletar diretamente.</li>
     </ul>
+  </section>
+
+  <!-- ═══ COMPONENTE TABLE (REACT) ═══ -->
+  <section class="section" id="react-table">
+    <div class="section-tag">Front-end · React + TypeScript</div>
+    <h2>Componente Table reutilizável</h2>
+
+    <p>Quase toda tela de sistema precisa mostrar uma lista de dados em formato de tabela: usuários, pedidos, produtos. Em vez de reescrever o <code>&lt;table&gt;</code> em cada tela, criamos <strong>um único componente</strong> e o reaproveitamos com dados e colunas diferentes.</p>
+
+    <div class="card-grid">
+      <div class="card"><div class="card-label">Para que serve</div><div class="card-value">Exibir qualquer lista de objetos em uma tabela</div></div>
+      <div class="card"><div class="card-label">Ideia central</div><div class="card-value">O componente cuida da estrutura; quem usa informa os dados e as colunas</div></div>
+      <div class="card"><div class="card-label">Tecnologias</div><div class="card-value">React, TypeScript e Generics &lt;T&gt;</div></div>
+      <div class="card"><div class="card-label">Tamanho</div><div class="card-value">Cerca de 40 linhas</div></div>
+    </div>
+
+    <h3>A ideia do componente</h3>
+    <p>Separar <strong>o que muda</strong> do <strong>que se repete</strong>:</p>
+    <table>
+      <tr><th>Parte</th><th>Quem define</th></tr>
+      <tr><td>Estrutura: <code>&lt;table&gt;</code>, <code>&lt;thead&gt;</code>, <code>&lt;tbody&gt;</code>, uma linha por registro</td><td>O componente (sempre igual)</td></tr>
+      <tr><td>Quais dados mostrar</td><td>Quem usa, pela prop <code>data</code></td></tr>
+      <tr><td>Quais colunas existem e como se chamam</td><td>Quem usa, pela prop <code>columns</code></td></tr>
+      <tr><td>Como identificar cada linha</td><td>Quem usa, pela prop <code>rowKey</code></td></tr>
+    </table>
+
+    <div class="callout info">
+      <strong>Por que Generics?</strong> O <code>&lt;T&gt;</code> representa o formato de uma linha (<code>Usuario</code>, <code>Produto</code>…). Assim o mesmo componente serve para qualquer dado, e o TypeScript continua conferindo os tipos. Veja a seção <a href="#ts-generics">Generics</a>.
+    </div>
+
+    <h3>O código</h3>
+    <pre><code><span class="file-tag">src/components/Table/Table.tsx</span>
+<span class="kw">import type</span> { <span class="cls">ReactNode</span> } <span class="kw">from</span> <span class="str">"react"</span>;
+<span class="kw">import</span> <span class="str">"./Table.css"</span>;
+
+<span class="kw">export interface</span> <span class="cls">Column</span>&lt;T&gt; {
+  header: <span class="kw">string</span>;                       <span class="cm">// título da coluna</span>
+  key: <span class="kw">keyof</span> T;                         <span class="cm">// campo do objeto a mostrar</span>
+  render?: (row: T) =&gt; <span class="cls">ReactNode</span>;       <span class="cm">// célula customizada (opcional)</span>
+}
+
+<span class="kw">interface</span> <span class="cls">TableProps</span>&lt;T&gt; {
+  columns: <span class="cls">Column</span>&lt;T&gt;[];
+  data: T[];
+  rowKey: (row: T) =&gt; <span class="kw">string</span> | <span class="kw">number</span>;   <span class="cm">// chave única de cada linha</span>
+}
+
+<span class="kw">export function</span> <span class="fn">Table</span>&lt;T&gt;({ columns, data, rowKey }: <span class="cls">TableProps</span>&lt;T&gt;) {
+  <span class="kw">return</span> (
+    &lt;table className=<span class="str">"table"</span>&gt;
+      &lt;thead&gt;
+        &lt;tr&gt;
+          {columns.<span class="fn">map</span>((col) =&gt; (
+            &lt;th key={<span class="cls">String</span>(col.key)}&gt;{col.header}&lt;/th&gt;
+          ))}
+        &lt;/tr&gt;
+      &lt;/thead&gt;
+      &lt;tbody&gt;
+        {data.<span class="fn">map</span>((row) =&gt; (
+          &lt;tr key={<span class="fn">rowKey</span>(row)}&gt;
+            {columns.<span class="fn">map</span>((col) =&gt; (
+              &lt;td key={<span class="cls">String</span>(col.key)}&gt;
+                {col.render ? col.<span class="fn">render</span>(row) : (row[col.key] <span class="kw">as</span> <span class="cls">ReactNode</span>)}
+              &lt;/td&gt;
+            ))}
+          &lt;/tr&gt;
+        ))}
+      &lt;/tbody&gt;
+    &lt;/table&gt;
+  );
+}
+
+<span class="kw">export default</span> Table;</code></pre>
+
+    <pre><code><span class="file-tag">src/components/Table/Table.css</span>
+.table {
+  width: <span class="num">100</span>%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: <span class="num">0.5rem</span> <span class="num">0.75rem</span>;
+  text-align: left;
+  border-bottom: <span class="num">1px</span> solid #e2e2e2;
+}</code></pre>
+
+    <h3>Como funciona, passo a passo</h3>
+    <ul class="steps">
+      <li><span class="step-n">1</span><code>Table&lt;T&gt;</code> recebe três props: <code>columns</code> (as colunas), <code>data</code> (os registros) e <code>rowKey</code> (como identificar cada linha).</li>
+      <li><span class="step-n">2</span>O cabeçalho é montado com um <code>&lt;th&gt;</code> para cada item de <code>columns</code>, mostrando o <code>header</code>.</li>
+      <li><span class="step-n">3</span>O corpo é montado com um <code>&lt;tr&gt;</code> para cada item de <code>data</code>. O <code>rowKey(row)</code> vira a <code>key</code> que o React exige em listas.</li>
+      <li><span class="step-n">4</span>Dentro de cada linha, o componente percorre as colunas e cria um <code>&lt;td&gt;</code> para cada uma.</li>
+      <li><span class="step-n">5</span>Em cada célula, se a coluna tem <code>render</code>, ele é chamado (útil para botões e formatações). Se não tem, mostra o valor direto: <code>row[col.key]</code>.</li>
+    </ul>
+
+    <h3>Como usar</h3>
+    <p>Quem usa o componente faz só três coisas: define o tipo da linha, monta a lista de colunas e passa tudo para o <code>Table</code>.</p>
+    <pre><code><span class="file-tag">src/pages/Usuarios.tsx</span>
+<span class="kw">import</span> { <span class="cls">Table</span>, <span class="kw">type</span> <span class="cls">Column</span> } <span class="kw">from</span> <span class="str">"../components/Table/Table"</span>;
+
+<span class="cm">// 1. O formato de uma linha</span>
+<span class="kw">interface</span> <span class="cls">Usuario</span> {
+  id: <span class="kw">number</span>;
+  nome: <span class="kw">string</span>;
+  email: <span class="kw">string</span>;
+}
+
+<span class="cm">// 2. Os dados (normalmente vêm da API)</span>
+<span class="kw">const</span> usuarios: <span class="cls">Usuario</span>[] = [
+  { id: <span class="num">1</span>, nome: <span class="str">"Ana"</span>,   email: <span class="str">"ana@email.com"</span> },
+  { id: <span class="num">2</span>, nome: <span class="str">"Bruno"</span>, email: <span class="str">"bruno@email.com"</span> },
+];
+
+<span class="cm">// 3. As colunas</span>
+<span class="kw">const</span> colunas: <span class="cls">Column</span>&lt;<span class="cls">Usuario</span>&gt;[] = [
+  { header: <span class="str">"Nome"</span>,   key: <span class="str">"nome"</span> },
+  { header: <span class="str">"E-mail"</span>, key: <span class="str">"email"</span> },
+  {
+    header: <span class="str">"Ações"</span>,
+    key: <span class="str">"id"</span>,
+    render: (u) =&gt; &lt;button onClick={() =&gt; <span class="fn">alert</span>(u.nome)}&gt;Ver&lt;/button&gt;,
+  },
+];
+
+<span class="kw">export function</span> <span class="fn">Usuarios</span>() {
+  <span class="kw">return</span> &lt;<span class="cls">Table</span> columns={colunas} data={usuarios} rowKey={(u) =&gt; u.id} /&gt;;
+}</code></pre>
+
+    <h3>As props</h3>
+    <table>
+      <tr><th>Prop</th><th>Tipo</th><th>Para que serve</th></tr>
+      <tr><td><code>columns</code></td><td><code>Column&lt;T&gt;[]</code></td><td>Define as colunas: título (<code>header</code>), campo (<code>key</code>) e, opcionalmente, <code>render</code></td></tr>
+      <tr><td><code>data</code></td><td><code>T[]</code></td><td>A lista de registros a exibir</td></tr>
+      <tr><td><code>rowKey</code></td><td><code>(row: T) =&gt; string | number</code></td><td>Retorna o valor único de cada linha, normalmente o <code>id</code></td></tr>
+    </table>
+
+    <div class="callout tip">
+      <strong>Autocompletar e segurança de tipos:</strong> como <code>key</code> é do tipo <code>keyof T</code>, o TypeScript avisa se você digitar um campo que não existe em <code>Usuario</code>. E dentro do <code>render</code>, o parâmetro <code>u</code> já vem tipado.
+    </div>
+
+    <div class="callout warn">
+      <strong>Cuidado com a <code>key</code> do React:</strong> use um valor que não se repete (o <code>id</code> do registro). Usar o índice do array pode causar erros de renderização quando a lista muda de ordem.
+    </div>
+
+    <h3>Quando usar um componente assim</h3>
+    <table>
+      <tr><th>Faça</th><th>Evite</th></tr>
+      <tr><td>Usar o mesmo <code>Table</code> em todas as telas com listas</td><td>Copiar e colar o <code>&lt;table&gt;</code> em cada página</td></tr>
+      <tr><td>Manter o componente simples e só acrescentar recursos quando precisar</td><td>Criar props para recursos que ninguém usa ainda</td></tr>
+      <tr><td>Usar <code>render</code> para botões, badges e formatação</td><td>Colocar regra de negócio dentro do <code>Table</code></td></tr>
+    </table>
+
+    <div class="callout info">
+      <strong>Próximos passos:</strong> a partir desta base é possível acrescentar ordenação ao clicar no cabeçalho, mensagem de tabela vazia, clique na linha e paginação, sem mudar a forma de usar.
+    </div>
+  </section>
+
+  <!-- ═══ EVENTOS EM REACT ═══ -->
+  <section class="section" id="react-eventos">
+    <div class="section-tag">Front-end · React</div>
+    <h2>Eventos em React: ao iniciar e ao fechar a tela</h2>
+
+    <p>Em React, "evento" pode significar duas coisas diferentes. Vale separar desde o início:</p>
+
+    <div class="card-grid">
+      <div class="card"><div class="card-label">Eventos do usuário</div><div class="card-value">Cliques, digitação, envio de formulário. Usa <code>onClick</code>, <code>onChange</code>, <code>onSubmit</code></div></div>
+      <div class="card"><div class="card-label">Eventos da tela</div><div class="card-value">A tela aparece (montou) ou sai (desmontou). Usa <code>useEffect</code></div></div>
+    </div>
+
+    <h3>1. Eventos do usuário</h3>
+    <p>Você passa uma <strong>função</strong> para a propriedade do elemento. O React chama essa função quando o evento acontece.</p>
+    <pre><code><span class="file-tag">Botao.tsx</span>
+<span class="kw">function</span> <span class="fn">Botao</span>() {
+  <span class="kw">function</span> <span class="fn">aoClicar</span>() {
+    <span class="fn">alert</span>(<span class="str">"Clicou!"</span>);
+  }
+
+  <span class="kw">return</span> &lt;button onClick={aoClicar}&gt;Clique aqui&lt;/button&gt;;
+}</code></pre>
+
+    <div class="callout warn">
+      Passe a função <strong>sem parênteses</strong>: <code>onClick={aoClicar}</code>. Com parênteses (<code>onClick={aoClicar()}</code>) a função executa na hora em que a tela é desenhada, e não no clique.
+    </div>
+
+    <p>Para ler o que o usuário digitou, o evento chega como parâmetro:</p>
+    <pre><code><span class="kw">const</span> [nome, setNome] = <span class="fn">useState</span>(<span class="str">""</span>);
+
+&lt;input value={nome} onChange={(e) =&gt; <span class="fn">setNome</span>(e.target.value)} /&gt;</code></pre>
+
+    <h3>2. O ciclo de vida de uma tela (componente)</h3>
+    <p>Todo componente passa por três momentos:</p>
+    <table>
+      <tr><th>Momento</th><th>O que acontece</th><th>Como reagir</th></tr>
+      <tr><td><strong>Montar</strong></td><td>A tela aparece pela primeira vez</td><td><code>useEffect</code> com <code>[]</code></td></tr>
+      <tr><td><strong>Atualizar</strong></td><td>Um estado ou prop muda e a tela é redesenhada</td><td><code>useEffect</code> com dependências</td></tr>
+      <tr><td><strong>Desmontar</strong></td><td>A tela sai (o usuário navega para outra rota, por exemplo)</td><td>A função de retorno (cleanup) do <code>useEffect</code></td></tr>
+    </table>
+
+    <h3>3. Executar uma função ao iniciar a tela</h3>
+    <p>Use o <code>useEffect</code> com um array de dependências <strong>vazio</strong>. A função roda uma vez, logo depois que a tela aparece.</p>
+    <pre><code><span class="file-tag">Tela.tsx</span>
+<span class="kw">import</span> { useEffect } <span class="kw">from</span> <span class="str">"react"</span>;
+
+<span class="kw">function</span> <span class="fn">Tela</span>() {
+  <span class="fn">useEffect</span>(() =&gt; {
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">"Tela iniciou"</span>);
+  }, []);   <span class="cm">// [] = só ao iniciar</span>
+
+  <span class="kw">return</span> &lt;h1&gt;Minha tela&lt;/h1&gt;;
+}</code></pre>
+
+    <p>O uso mais comum é <strong>buscar dados da API</strong> quando a tela abre:</p>
+    <pre><code><span class="file-tag">Usuarios.tsx</span>
+<span class="kw">const</span> [usuarios, setUsuarios] = <span class="fn">useState</span>&lt;<span class="cls">Usuario</span>[]&gt;([]);
+
+<span class="fn">useEffect</span>(() =&gt; {
+  <span class="cm">// o callback do useEffect não pode ser async, então criamos uma função dentro</span>
+  <span class="kw">async function</span> <span class="fn">carregar</span>() {
+    <span class="kw">const</span> resposta = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="str">"http://localhost:3000/usuarios"</span>);
+    <span class="fn">setUsuarios</span>(<span class="kw">await</span> resposta.<span class="fn">json</span>());
+  }
+
+  <span class="fn">carregar</span>();
+}, []);
+
+<span class="kw">return</span> &lt;<span class="cls">Table</span> columns={colunas} data={usuarios} rowKey={(u) =&gt; u.id} /&gt;;</code></pre>
+
+    <div class="callout info">
+      O componente <a href="#react-table">Table</a> da seção anterior combina bem com este padrão: a tela carrega os dados no <code>useEffect</code> e entrega para a tabela.
+    </div>
+
+    <h3>4. Executar uma função ao fechar a tela</h3>
+    <p>Dentro do <code>useEffect</code>, <strong>retorne uma função</strong>. Ela é chamada quando a tela é desmontada. Esse retorno se chama <em>cleanup</em> (limpeza).</p>
+    <pre><code><span class="fn">useEffect</span>(() =&gt; {
+  <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">"Tela iniciou"</span>);
+
+  <span class="kw">return</span> () =&gt; {
+    <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">"Tela fechou"</span>);   <span class="cm">// roda ao sair da tela</span>
+  };
+}, []);</code></pre>
+
+    <p>O cleanup serve principalmente para <strong>desfazer o que a tela começou</strong>, evitando vazamento de memória:</p>
+    <pre><code><span class="file-tag">Relogio.tsx</span>
+<span class="fn">useEffect</span>(() =&gt; {
+  <span class="kw">const</span> id = <span class="fn">setInterval</span>(() =&gt; <span class="cls">console</span>.<span class="fn">log</span>(<span class="str">"tick"</span>), <span class="num">1000</span>);   <span class="cm">// ao iniciar: liga o timer</span>
+
+  <span class="kw">return</span> () =&gt; <span class="fn">clearInterval</span>(id);                           <span class="cm">// ao fechar: desliga o timer</span>
+}, []);</code></pre>
+
+    <div class="callout tip">
+      <strong>Regra prática:</strong> tudo o que você "liga" no início (timer, <code>addEventListener</code>, conexão) deve ser "desligado" no cleanup.
+    </div>
+
+    <h3>5. E quando o usuário fecha a aba ou o navegador?</h3>
+    <p>Aqui não é o React que avisa, e sim o navegador, pelo evento <code>beforeunload</code>. O cleanup do <code>useEffect</code> <strong>não é confiável</strong> neste caso. Use o evento da janela:</p>
+    <pre><code><span class="fn">useEffect</span>(() =&gt; {
+  <span class="kw">function</span> <span class="fn">aoFecharAba</span>(e: <span class="cls">BeforeUnloadEvent</span>) {
+    e.<span class="fn">preventDefault</span>();   <span class="cm">// o navegador pergunta "Deseja sair?"</span>
+  }
+
+  window.<span class="fn">addEventListener</span>(<span class="str">"beforeunload"</span>, aoFecharAba);
+
+  <span class="kw">return</span> () =&gt; window.<span class="fn">removeEventListener</span>(<span class="str">"beforeunload"</span>, aoFecharAba);
+}, []);</code></pre>
+
+    <h3>6. O array de dependências</h3>
+    <p>O segundo parâmetro do <code>useEffect</code> controla <strong>quando</strong> ele roda:</p>
+    <table>
+      <tr><th>Código</th><th>Quando executa</th><th>Uso típico</th></tr>
+      <tr><td><code>useEffect(fn)</code></td><td>Após <strong>toda</strong> renderização</td><td>Raro; cuidado com loops</td></tr>
+      <tr><td><code>useEffect(fn, [])</code></td><td>Só ao <strong>iniciar</strong> a tela (e o cleanup ao fechar)</td><td>Carregar dados, ligar timers</td></tr>
+      <tr><td><code>useEffect(fn, [id])</code></td><td>Ao iniciar e <strong>sempre que <code>id</code> mudar</strong></td><td>Recarregar quando um filtro ou id muda</td></tr>
+    </table>
+
+    <div class="callout warn">
+      <strong>Em desenvolvimento o efeito roda duas vezes.</strong> Com o <code>&lt;React.StrictMode&gt;</code> ativo (padrão do Vite), o React monta, desmonta e monta de novo a tela de propósito, para testar se o cleanup está correto. Isso acontece só em desenvolvimento; em produção roda uma vez.
+    </div>
+
+    <h3>Resumo</h3>
+    <table>
+      <tr><th>Quero executar…</th><th>Como fazer</th></tr>
+      <tr><td>Ao clicar, digitar ou enviar</td><td><code>onClick</code>, <code>onChange</code>, <code>onSubmit</code></td></tr>
+      <tr><td>Ao iniciar a tela</td><td><code>useEffect(() =&gt; { ... }, [])</code></td></tr>
+      <tr><td>Ao sair da tela</td><td><code>return () =&gt; { ... }</code> dentro do <code>useEffect</code></td></tr>
+      <tr><td>Ao mudar um valor</td><td><code>useEffect(() =&gt; { ... }, [valor])</code></td></tr>
+      <tr><td>Ao fechar a aba do navegador</td><td>Evento <code>beforeunload</code> na <code>window</code></td></tr>
+    </table>
   </section>
 
   <!-- ═══════════ PARTE 6 — AUTENTICAÇÃO ═══════════ -->
