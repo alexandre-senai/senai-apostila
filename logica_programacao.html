@@ -558,6 +558,22 @@
     <a class="nav-link" href="#jwt-implementacao"><span class="dot"></span>Implementação</a>
   </div>
 
+  <div class="nav-group">
+    <div class="nav-group-title">Testes</div>
+    <a class="nav-link" href="#testes-unitarios"><span class="dot"></span>Testes unitários</a>
+    <a class="nav-link" href="#testes-mocks"><span class="dot"></span>Mocks e testes em React</a>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-title">Ambiente de trabalho</div>
+    <a class="nav-link" href="#rev-pares"><span class="dot"></span>Revisão em pares</a>
+    <a class="nav-link" href="#colab-codigo"><span class="dot"></span>Autoria e manutenção</a>
+    <a class="nav-link" href="#git-commits"><span class="dot"></span>Commits no Git</a>
+    <a class="nav-link" href="#boas-ambiente"><span class="dot"></span>Ambiente de trabalho</a>
+    <a class="nav-link" href="#boas-comentarios"><span class="dot"></span>Comentários</a>
+    <a class="nav-link" href="#boas-nomes"><span class="dot"></span>Nomes de variáveis e funções</a>
+  </div>
+
 </nav>
 
 <!-- ═══════════════ MAIN ═══════════════ -->
@@ -567,12 +583,12 @@
   <div class="hero">
     <div class="section-tag">Guia Técnico</div>
     <h1>Desenvolvimento Web</h1>
-    <p>Arquitetura em camadas, HTTP, TypeScript, PostgreSQL, CSS e JWT — conceitos explicados do zero com exemplos práticos em <strong>React + TypeScript</strong> e <strong>Node.js + TypeScript</strong>.</p>
+    <p>Arquitetura em camadas, HTTP, TypeScript, PostgreSQL, CSS, JWT, testes e boas práticas de trabalho — conceitos explicados do zero com exemplos práticos em <strong>React + TypeScript</strong> e <strong>Node.js + TypeScript</strong>.</p>
   </div>
 
   <!-- ═══════════ PARTE 1 — ARQUITETURA ═══════════ -->
   <header class="part" id="parte-arquitetura">
-    <p class="part-n">Parte 1 de 6</p>
+    <p class="part-n">Parte 1 de 8</p>
     <h2 class="part-title">Arquitetura</h2>
     <p class="part-desc">Como um back-end Node.js é organizado em camadas, da requisição ao banco.</p>
   </header>
@@ -627,7 +643,7 @@
 
   <!-- ═══════════ PARTE 2 — HTTP & WEB ═══════════ -->
   <header class="part" id="parte-http">
-    <p class="part-n">Parte 2 de 6</p>
+    <p class="part-n">Parte 2 de 8</p>
     <h2 class="part-title">HTTP & Web</h2>
     <p class="part-desc">O protocolo da web: requisição, resposta e códigos de status.</p>
   </header>
@@ -749,7 +765,7 @@ app.<span class="fn">get</span>(<span class="str">'/api/users/:id'</span>, (req,
 
   <!-- ═══════════ PARTE 3 — TYPESCRIPT ═══════════ -->
   <header class="part" id="parte-typescript">
-    <p class="part-n">Parte 3 de 6</p>
+    <p class="part-n">Parte 3 de 8</p>
     <h2 class="part-title">TypeScript</h2>
     <p class="part-desc">Tipos, orientação a objetos e código assíncrono.</p>
   </header>
@@ -1471,7 +1487,7 @@ app.<span class="fn">get</span>(<span class="str">'/usuarios/:id'</span>, <span 
 
   <!-- ═══════════ PARTE 4 — BACK-END ═══════════ -->
   <header class="part" id="parte-backend">
-    <p class="part-n">Parte 4 de 6</p>
+    <p class="part-n">Parte 4 de 8</p>
     <h2 class="part-title">Back-end</h2>
     <p class="part-desc">Variáveis de ambiente, banco de dados e middleware.</p>
   </header>
@@ -1960,7 +1976,7 @@ app.<span class="fn">use</span>(errorHandler);</code></pre>
 
   <!-- ═══════════ PARTE 5 — FRONT-END ═══════════ -->
   <header class="part" id="parte-frontend">
-    <p class="part-n">Parte 5 de 6</p>
+    <p class="part-n">Parte 5 de 8</p>
     <h2 class="part-title">Front-end</h2>
     <p class="part-desc">CSS responsivo, armazenamento no navegador e componentes e eventos em React.</p>
   </header>
@@ -2928,7 +2944,7 @@ storage.<span class="fn">set</span>&lt;<span class="cls">Preferencias</span>&gt;
 
   <!-- ═══════════ PARTE 6 — AUTENTICAÇÃO ═══════════ -->
   <header class="part" id="parte-auth">
-    <p class="part-n">Parte 6 de 6</p>
+    <p class="part-n">Parte 6 de 8</p>
     <h2 class="part-title">Autenticação</h2>
     <p class="part-desc">JWT: o que é, como funciona e como implementar com React e Node.</p>
   </header>
@@ -3088,6 +3104,336 @@ npm install axios</code></pre>
 }</code></pre>
 
     <div class="callout tip"><strong>Boas práticas:</strong> Prefira cookies <code>httpOnly; Secure; SameSite=Strict</code> ao <code>localStorage</code> para guardar JWTs em produção — protege contra ataques XSS.</div>
+  </section>
+
+
+  <!-- ═══════════ PARTE 7 — TESTES ═══════════ -->
+  <header class="part" id="parte-testes">
+    <p class="part-n">Parte 7 de 8</p>
+    <h2 class="part-title">Testes</h2>
+    <p class="part-desc">Testes unitários automatizados com Vitest: funções, serviços e componentes React.</p>
+  </header>
+
+  <!-- ═══ TESTES UNITÁRIOS ═══ -->
+  <section class="section" id="testes-unitarios">
+    <div class="section-tag">Testes</div>
+    <h2>Testes unitários automatizados</h2>
+
+    <p>Um <strong>teste unitário</strong> é um código que executa uma pequena parte do sistema (uma função, um método, um componente) e confere se o resultado é o esperado. Em vez de testar na mão toda vez, você roda os testes e o computador diz o que quebrou.</p>
+
+    <div class="card-grid">
+      <div class="card"><div class="card-label">Para que serve</div><div class="card-value">Achar erros cedo e mudar o código com segurança</div></div>
+      <div class="card"><div class="card-label">Ferramenta</div><div class="card-value">Vitest (funciona com Node e com React/Vite)</div></div>
+      <div class="card"><div class="card-label">Padrão</div><div class="card-value">Arrange, Act, Assert</div></div>
+    </div>
+
+    <h3>Estrutura de um teste (AAA)</h3>
+    <table>
+      <tr><th>Etapa</th><th>O que faz</th></tr>
+      <tr><td><strong>Arrange</strong> (preparar)</td><td>Monta os dados e o cenário</td></tr>
+      <tr><td><strong>Act</strong> (agir)</td><td>Executa a função testada</td></tr>
+      <tr><td><strong>Assert</strong> (conferir)</td><td>Compara o resultado com o esperado</td></tr>
+    </table>
+
+    <h3>Instalação</h3>
+    <pre><code>npm install -D vitest
+
+<span class="cm">// package.json</span>
+"scripts": { "test": "vitest" }</code></pre>
+
+    <h3>Primeiro teste</h3>
+    <pre><code><span class="file-tag">src/desconto.ts</span>
+<span class="kw">export function</span> <span class="fn">calcularDesconto</span>(valor: <span class="kw">number</span>, percentual: <span class="kw">number</span>): <span class="kw">number</span> {
+  <span class="kw">if</span> (valor &lt; <span class="num">0</span>) <span class="kw">throw new</span> <span class="cls">Error</span>(<span class="str">"Valor inválido"</span>);
+  <span class="kw">return</span> valor - valor * (percentual / <span class="num">100</span>);
+}</code></pre>
+
+    <pre><code><span class="file-tag">src/desconto.test.ts</span>
+<span class="kw">import</span> { describe, it, expect } <span class="kw">from</span> <span class="str">"vitest"</span>;
+<span class="kw">import</span> { calcularDesconto } <span class="kw">from</span> <span class="str">"./desconto"</span>;
+
+<span class="fn">describe</span>(<span class="str">"calcularDesconto"</span>, () =&gt; {
+  <span class="fn">it</span>(<span class="str">"aplica 10% de desconto"</span>, () =&gt; {
+    <span class="kw">const</span> resultado = <span class="fn">calcularDesconto</span>(<span class="num">100</span>, <span class="num">10</span>);   <span class="cm">// Arrange + Act</span>
+    <span class="fn">expect</span>(resultado).<span class="fn">toBe</span>(<span class="num">90</span>);                   <span class="cm">// Assert</span>
+  });
+
+  <span class="fn">it</span>(<span class="str">"lança erro para valor negativo"</span>, () =&gt; {
+    <span class="fn">expect</span>(() =&gt; <span class="fn">calcularDesconto</span>(-<span class="num">1</span>, <span class="num">10</span>)).<span class="fn">toThrow</span>(<span class="str">"Valor inválido"</span>);
+  });
+});</code></pre>
+
+    <p>Rode com <code>npm test</code>. O Vitest fica observando os arquivos e roda de novo a cada alteração.</p>
+
+    <h3>Verificações mais usadas</h3>
+    <table>
+      <tr><th>Método</th><th>Confere</th></tr>
+      <tr><td><code>toBe(x)</code></td><td>Igualdade exata (números, textos, booleanos)</td></tr>
+      <tr><td><code>toEqual(x)</code></td><td>Igualdade de objetos e arrays (compara o conteúdo)</td></tr>
+      <tr><td><code>toBeTruthy()</code> / <code>toBeNull()</code></td><td>Valor verdadeiro / nulo</td></tr>
+      <tr><td><code>toContain(x)</code></td><td>O array ou texto contém o item</td></tr>
+      <tr><td><code>toThrow()</code></td><td>A função lança um erro</td></tr>
+      <tr><td><code>rejects.toThrow()</code></td><td>Uma Promise é rejeitada (código assíncrono)</td></tr>
+    </table>
+
+    <div class="callout tip">
+      <strong>Nomeie o teste pelo comportamento:</strong> <code>"lança erro para valor negativo"</code> diz o que o sistema faz; <code>"teste 2"</code> não diz nada. Quando um teste falha, o nome já indica o problema.
+    </div>
+  </section>
+
+  <!-- ═══ MOCKS E REACT ═══ -->
+  <section class="section" id="testes-mocks">
+    <div class="section-tag">Testes</div>
+    <h2>Mocks e testes de componentes React</h2>
+
+    <h3>Mock: isolando dependências</h3>
+    <p>Um teste unitário não deve acessar banco de dados nem API de verdade. Substituímos a dependência por um <strong>mock</strong>, um dublê que devolve o que o teste precisa. Isso combina com a arquitetura em camadas: o <em>service</em> recebe o <em>repository</em> e pode ser testado sem banco.</p>
+
+    <pre><code><span class="file-tag">usuarioService.test.ts</span>
+<span class="kw">import</span> { describe, it, expect, vi } <span class="kw">from</span> <span class="str">"vitest"</span>;
+<span class="kw">import</span> { UsuarioService } <span class="kw">from</span> <span class="str">"./usuarioService"</span>;
+
+<span class="fn">describe</span>(<span class="str">"UsuarioService"</span>, () =&gt; {
+  <span class="fn">it</span>(<span class="str">"retorna o usuário encontrado"</span>, <span class="kw">async</span> () =&gt; {
+    <span class="kw">const</span> repo = { buscarPorId: vi.<span class="fn">fn</span>().<span class="fn">mockResolvedValue</span>({ id: <span class="num">1</span>, nome: <span class="str">"Ana"</span> }) };
+    <span class="kw">const</span> service = <span class="kw">new</span> <span class="cls">UsuarioService</span>(repo);
+
+    <span class="kw">const</span> usuario = <span class="kw">await</span> service.<span class="fn">obter</span>(<span class="num">1</span>);
+
+    <span class="fn">expect</span>(usuario.nome).<span class="fn">toBe</span>(<span class="str">"Ana"</span>);
+    <span class="fn">expect</span>(repo.buscarPorId).<span class="fn">toHaveBeenCalledWith</span>(<span class="num">1</span>);
+  });
+
+  <span class="fn">it</span>(<span class="str">"lança erro quando não encontra"</span>, <span class="kw">async</span> () =&gt; {
+    <span class="kw">const</span> repo = { buscarPorId: vi.<span class="fn">fn</span>().<span class="fn">mockResolvedValue</span>(<span class="kw">null</span>) };
+    <span class="kw">const</span> service = <span class="kw">new</span> <span class="cls">UsuarioService</span>(repo);
+
+    <span class="kw">await</span> <span class="fn">expect</span>(service.<span class="fn">obter</span>(<span class="num">9</span>)).rejects.<span class="fn">toThrow</span>(<span class="str">"Usuário não encontrado"</span>);
+  });
+});</code></pre>
+
+    <h3>Testando um componente React</h3>
+    <p>Usamos a <strong>Testing Library</strong>, que testa o que o usuário vê na tela, não o código interno. Exemplo com o componente <a href="#react-table">Table</a>:</p>
+    <pre><code>npm install -D jsdom @testing-library/react
+
+<span class="cm">// vite.config.ts</span>
+<span class="kw">export default</span> <span class="fn">defineConfig</span>({ test: { environment: <span class="str">"jsdom"</span> } });</code></pre>
+
+    <pre><code><span class="file-tag">Table.test.tsx</span>
+<span class="kw">import</span> { render, screen } <span class="kw">from</span> <span class="str">"@testing-library/react"</span>;
+<span class="kw">import</span> { describe, it, expect } <span class="kw">from</span> <span class="str">"vitest"</span>;
+<span class="kw">import</span> { Table } <span class="kw">from</span> <span class="str">"./Table"</span>;
+
+<span class="fn">describe</span>(<span class="str">"Table"</span>, () =&gt; {
+  <span class="fn">it</span>(<span class="str">"mostra uma linha para cada registro"</span>, () =&gt; {
+    <span class="kw">const</span> colunas = [{ header: <span class="str">"Nome"</span>, key: <span class="str">"nome"</span> <span class="kw">as const</span> }];
+    <span class="kw">const</span> dados = [{ id: <span class="num">1</span>, nome: <span class="str">"Ana"</span> }, { id: <span class="num">2</span>, nome: <span class="str">"Bruno"</span> }];
+
+    <span class="fn">render</span>(&lt;<span class="cls">Table</span> columns={colunas} data={dados} rowKey={(d) =&gt; d.id} /&gt;);
+
+    <span class="fn">expect</span>(screen.<span class="fn">getByText</span>(<span class="str">"Ana"</span>)).<span class="fn">toBeDefined</span>();
+    <span class="fn">expect</span>(screen.<span class="fn">getAllByRole</span>(<span class="str">"row"</span>)).<span class="fn">toHaveLength</span>(<span class="num">3</span>);   <span class="cm">// cabeçalho + 2 linhas</span>
+  });
+});</code></pre>
+
+    <h3>Boas práticas em testes</h3>
+    <table>
+      <tr><th>Faça</th><th>Evite</th></tr>
+      <tr><td>Um comportamento por teste</td><td>Testes enormes que conferem dez coisas</td></tr>
+      <tr><td>Testes independentes (um não depende do outro)</td><td>Depender da ordem de execução</td></tr>
+      <tr><td>Testes rápidos, sem banco, rede ou arquivos reais</td><td>Chamar API ou banco de verdade</td></tr>
+      <tr><td>Testar casos de erro e valores limite (0, vazio, negativo)</td><td>Testar só o "caminho feliz"</td></tr>
+    </table>
+  </section>
+
+  <!-- ═══════════ PARTE 8 — AMBIENTE DE TRABALHO ═══════════ -->
+  <header class="part" id="parte-ambiente">
+    <p class="part-n">Parte 8 de 8</p>
+    <h2 class="part-title">Ambiente de trabalho</h2>
+    <p class="part-desc">Trabalhar em equipe: revisão de código, Git, comentários, nomes e hábitos profissionais.</p>
+  </header>
+
+  <!-- ═══ REVISÃO EM PARES ═══ -->
+  <section class="section" id="rev-pares">
+    <div class="section-tag">Ambiente de trabalho</div>
+    <h2>Revisão em pares do código</h2>
+
+    <p>Na <strong>revisão em pares</strong> (<em>code review</em>), outra pessoa lê as suas alterações antes de elas entrarem no código principal. Em geral acontece em um <em>Pull Request</em>. O objetivo é melhorar o código e compartilhar conhecimento, não procurar culpados.</p>
+
+    <table>
+      <tr><th>Quem</th><th>Responsabilidades</th></tr>
+      <tr><td><strong>Autor</strong></td><td>Enviar alterações pequenas e com um só objetivo, descrever o que mudou e por quê, rodar os testes antes de pedir revisão, receber críticas sem tomar para o lado pessoal</td></tr>
+      <tr><td><strong>Revisor</strong></td><td>Ler com atenção, comentar o código (nunca a pessoa), explicar o motivo de cada sugestão, reconhecer o que está bom</td></tr>
+    </table>
+
+    <h3>Checklist do revisor</h3>
+    <ul class="steps">
+      <li><span class="step-n">1</span>O código faz o que o Pull Request promete?</li>
+      <li><span class="step-n">2</span>Existem testes para o que foi criado ou alterado?</li>
+      <li><span class="step-n">3</span>Os nomes são claros e o código é fácil de ler?</li>
+      <li><span class="step-n">4</span>Há código duplicado ou parte que pode ser simplificada?</li>
+      <li><span class="step-n">5</span>Há risco de segurança (senha ou token no código, SQL montado com texto do usuário)?</li>
+    </ul>
+
+    <div class="callout tip">
+      <strong>Comentário construtivo:</strong> em vez de "isso está errado", escreva "e se usássemos <code>map</code> aqui? Evita a variável auxiliar e deixa a intenção mais clara". Pergunte, explique o motivo e sugira uma alternativa.
+    </div>
+  </section>
+
+  <!-- ═══ AUTORIA E MANUTENÇÃO COLABORATIVA ═══ -->
+  <section class="section" id="colab-codigo">
+    <div class="section-tag">Ambiente de trabalho</div>
+    <h2>Autoria e manutenção colaborativa do código</h2>
+
+    <p>O código que você escreve será lido e alterado por outras pessoas, e por você mesmo daqui a seis meses. Escreva pensando em quem vai manter.</p>
+
+    <table>
+      <tr><th>Prática</th><th>Por quê</th></tr>
+      <tr><td>Trabalhar em <strong>branches</strong> curtas e nunca direto na <code>main</code></td><td>Mantém a versão principal estável</td></tr>
+      <tr><td>Pull Requests <strong>pequenos</strong>, com um único objetivo</td><td>Revisão rápida e menos chance de erro</td></tr>
+      <tr><td>Padronizar com <strong>ESLint</strong>, <strong>Prettier</strong> e <code>.editorconfig</code></td><td>Todos escrevem no mesmo estilo; sem discussão sobre formatação</td></tr>
+      <tr><td>Manter <code>README</code> e <code>.env.example</code> atualizados</td><td>Qualquer pessoa consegue rodar o projeto</td></tr>
+      <tr><td>Colocar <code>node_modules</code> e <code>.env</code> no <code>.gitignore</code></td><td>Não vazar senhas nem versionar arquivos gerados</td></tr>
+      <tr><td>Rodar build e testes antes de enviar</td><td>Não quebrar o trabalho dos colegas</td></tr>
+      <tr><td>Deixar o código um pouco melhor do que encontrou</td><td>A manutenção contínua evita a bagunça acumulada</td></tr>
+    </table>
+
+    <pre><code><span class="cm"># nomes de branch: tipo/descrição-curta</span>
+feature/tela-de-usuarios
+fix/erro-ao-salvar-pedido
+docs/readme-instalacao
+
+<span class="cm"># fluxo de trabalho</span>
+git switch -c feature/tela-de-usuarios   <span class="cm"># 1. cria a branch</span>
+<span class="cm"># ...programa, testa, faz commits...</span>
+git push -u origin feature/tela-de-usuarios   <span class="cm"># 2. envia</span>
+<span class="cm"># 3. abre o Pull Request  4. revisão  5. merge na main</span></code></pre>
+  </section>
+
+  <!-- ═══ COMMITS ═══ -->
+  <section class="section" id="git-commits">
+    <div class="section-tag">Ambiente de trabalho</div>
+    <h2>Boas práticas em commits Git</h2>
+
+    <p>O histórico de commits é a documentação da evolução do projeto. Um bom commit é <strong>pequeno</strong>, faz <strong>uma coisa só</strong> e tem uma mensagem que explica o que mudou.</p>
+
+    <h3>Padrão de mensagem (Conventional Commits)</h3>
+    <pre><code>tipo: descrição curta no imperativo
+
+<span class="cm"># exemplos</span>
+feat: adiciona componente Table
+fix: corrige cálculo de desconto negativo
+docs: explica como rodar os testes no README
+refactor: separa validação do UsuarioService
+test: cobre erro de usuário não encontrado
+chore: atualiza dependências</code></pre>
+
+    <table>
+      <tr><th>Tipo</th><th>Quando usar</th></tr>
+      <tr><td><code>feat</code></td><td>Nova funcionalidade</td></tr>
+      <tr><td><code>fix</code></td><td>Correção de erro</td></tr>
+      <tr><td><code>docs</code></td><td>Só documentação</td></tr>
+      <tr><td><code>refactor</code></td><td>Reorganiza o código sem mudar o comportamento</td></tr>
+      <tr><td><code>test</code></td><td>Cria ou altera testes</td></tr>
+      <tr><td><code>chore</code></td><td>Tarefas de manutenção (dependências, configuração)</td></tr>
+    </table>
+
+    <table>
+      <tr><th>Faça</th><th>Evite</th></tr>
+      <tr><td><code>fix: impede salvar pedido sem itens</code></td><td><code>ajustes</code>, <code>alterações</code>, <code>commit final</code></td></tr>
+      <tr><td>Commits pequenos e frequentes</td><td>Um commit gigante com tudo misturado</td></tr>
+      <tr><td>Mensagem curta (até cerca de 50 caracteres) no imperativo</td><td>Mensagem longa, vaga ou só "wip"</td></tr>
+      <tr><td>Conferir com <code>git status</code> e <code>git diff</code> antes de commitar</td><td>Usar <code>git add .</code> sem olhar o que entra</td></tr>
+    </table>
+
+    <div class="callout warn">
+      <strong>Nunca faça commit de segredos:</strong> senhas, tokens e o arquivo <code>.env</code>. Mesmo apagando depois, a informação continua no histórico do Git. Se acontecer, troque a credencial imediatamente.
+    </div>
+  </section>
+
+  <!-- ═══ AMBIENTE DE TRABALHO ═══ -->
+  <section class="section" id="boas-ambiente">
+    <div class="section-tag">Ambiente de trabalho</div>
+    <h2>Boas práticas no ambiente de trabalho</h2>
+
+    <table>
+      <tr><th>Hábito</th><th>Na prática</th></tr>
+      <tr><td><strong>Pedir ajuda do jeito certo</strong></td><td>Tente por um tempo definido, depois pergunte mostrando o que você tentou, a mensagem de erro e o resultado esperado</td></tr>
+      <tr><td><strong>Comunicar cedo</strong></td><td>Avise sobre bloqueios e atrasos assim que perceber, não no dia da entrega</td></tr>
+      <tr><td><strong>Documentar decisões</strong></td><td>Registre no README ou no Pull Request por que escolheu uma solução</td></tr>
+      <tr><td><strong>Ambiente reproduzível</strong></td><td>Qualquer colega deve rodar o projeto seguindo o README</td></tr>
+      <tr><td><strong>Segurança</strong></td><td>Não compartilhe senhas e tokens em chats; use variáveis de ambiente</td></tr>
+      <tr><td><strong>Organização</strong></td><td>Divida o trabalho em tarefas pequenas e termine uma antes de começar outra</td></tr>
+      <tr><td><strong>Respeito e feedback</strong></td><td>Critique o código, não a pessoa; aceite feedback como oportunidade de aprender</td></tr>
+    </table>
+  </section>
+
+  <!-- ═══ COMENTÁRIOS ═══ -->
+  <section class="section" id="boas-comentarios">
+    <div class="section-tag">Ambiente de trabalho</div>
+    <h2>Boas práticas em comentários</h2>
+
+    <p>Comente o <strong>porquê</strong>, não o <strong>quê</strong>. O código já mostra o que ele faz; o comentário deve explicar o motivo de uma decisão ou uma regra que não é óbvia.</p>
+
+    <pre><code><span class="cm">// ❌ ruim: repete o que o código já diz</span>
+<span class="cm">// soma 1 ao contador</span>
+contador++;
+
+<span class="cm">// ✅ bom: explica o motivo</span>
+<span class="cm">// A API de pagamentos só aceita valores em centavos</span>
+<span class="kw">const</span> valorEmCentavos = <span class="cls">Math</span>.<span class="fn">round</span>(valor * <span class="num">100</span>);</code></pre>
+
+    <table>
+      <tr><th>Faça</th><th>Evite</th></tr>
+      <tr><td>Explicar regras de negócio e decisões não óbvias</td><td>Comentar o que é evidente</td></tr>
+      <tr><td>Usar <code>TODO</code> com contexto: <code>// TODO: trocar por paginação quando passar de 1000 registros</code></td><td><code>// TODO: arrumar isso</code></td></tr>
+      <tr><td>Documentar funções públicas com JSDoc (<code>/** ... */</code>)</td><td>Deixar comentário desatualizado, que mente sobre o código</td></tr>
+      <tr><td>Apagar código comentado (o Git guarda o histórico)</td><td>Manter blocos antigos comentados "por garantia"</td></tr>
+    </table>
+
+    <div class="callout info">
+      Se você precisa de um comentário para explicar <em>o que</em> o código faz, geralmente é melhor <strong>renomear</strong> a variável ou <strong>extrair</strong> uma função com nome claro.
+    </div>
+  </section>
+
+  <!-- ═══ NOMES ═══ -->
+  <section class="section" id="boas-nomes">
+    <div class="section-tag">Ambiente de trabalho</div>
+    <h2>Boas práticas em nomes de variáveis e funções</h2>
+
+    <p>Um bom nome revela a <strong>intenção</strong>. Se você precisa de um comentário para explicar um nome, o nome está ruim.</p>
+
+    <table>
+      <tr><th>Ruim</th><th>Melhor</th><th>Motivo</th></tr>
+      <tr><td><code>d</code>, <code>x</code>, <code>temp</code></td><td><code>diasAtraso</code>, <code>precoUnitario</code></td><td>Diz o que o valor representa</td></tr>
+      <tr><td><code>dados</code>, <code>info</code></td><td><code>usuariosAtivos</code></td><td>Evita nomes genéricos</td></tr>
+      <tr><td><code>calc()</code>, <code>processar()</code></td><td><code>calcularFrete()</code>, <code>validarEmail()</code></td><td>Função começa com verbo e diz o que faz</td></tr>
+      <tr><td><code>flag</code>, <code>status2</code></td><td><code>isAtivo</code>, <code>temPermissao</code></td><td>Booleano lê como uma pergunta</td></tr>
+      <tr><td><code>usr</code>, <code>qtdPdd</code></td><td><code>usuario</code>, <code>quantidadePedidos</code></td><td>Evita abreviações que só o autor entende</td></tr>
+    </table>
+
+    <h3>Convenções em TypeScript</h3>
+    <table>
+      <tr><th>Elemento</th><th>Padrão</th><th>Exemplo</th></tr>
+      <tr><td>Variáveis e funções</td><td>camelCase</td><td><code>valorTotal</code>, <code>buscarUsuario()</code></td></tr>
+      <tr><td>Classes, interfaces, tipos e componentes React</td><td>PascalCase</td><td><code>UsuarioService</code>, <code>Table</code></td></tr>
+      <tr><td>Constantes fixas</td><td>MAIÚSCULAS_COM_UNDERLINE</td><td><code>MAX_TENTATIVAS</code></td></tr>
+      <tr><td>Listas</td><td>plural</td><td><code>usuarios</code>, <code>pedidos</code></td></tr>
+    </table>
+
+    <pre><code><span class="cm">// ❌ difícil de entender</span>
+<span class="kw">function</span> <span class="fn">proc</span>(l: <span class="kw">any</span>[], f: <span class="kw">boolean</span>) {
+  <span class="kw">return</span> l.<span class="fn">filter</span>(x =&gt; x.s === f);
+}
+
+<span class="cm">// ✅ a intenção aparece nos nomes</span>
+<span class="kw">function</span> <span class="fn">filtrarUsuariosPorStatus</span>(usuarios: <span class="cls">Usuario</span>[], isAtivo: <span class="kw">boolean</span>) {
+  <span class="kw">return</span> usuarios.<span class="fn">filter</span>((usuario) =&gt; usuario.ativo === isAtivo);
+}</code></pre>
+
+    <div class="callout tip">
+      <strong>Consistência vale mais que preferência pessoal:</strong> escolha um padrão (<code>buscar</code> ou <code>obter</code>, <code>excluir</code> ou <code>remover</code>) e use o mesmo em todo o projeto. O tamanho do nome deve acompanhar o escopo: <code>i</code> em um laço curto é aceitável, mas uma variável usada no arquivo todo precisa de um nome descritivo.
+    </div>
   </section>
 
 
