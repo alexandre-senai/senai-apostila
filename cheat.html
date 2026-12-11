@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cheat Sheet — Linux, Docker, Java, PostgreSQL, TypeScript e OO</title>
+<style>
+  :root{
+    --bg:#0b0b0d; --panel:#141417; --line:#2a2a30; --text:#e9e9ee; --muted:#9a9aa6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;line-height:1.35}
+  header{position:sticky;top:0;z-index:10;background:rgba(11,11,13,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:14px 20px}
+  .top{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+  h1{margin:0;font-size:26px;letter-spacing:3px;font-weight:800}
+  h1 span{color:#f5c518}
+  #q{flex:1;min-width:220px;max-width:420px;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:14px;outline:none}
+  #q:focus{border-color:#f5c518}
+  nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  nav button{cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600}
+  nav button.on{background:#f5c518;color:#000;border-color:#f5c518}
+  main{padding:20px;column-width:340px;column-gap:18px}
+  .card{break-inside:avoid;margin:0 0 18px;border:2px solid var(--c);border-radius:12px;background:var(--panel);overflow:hidden}
+  .card h2{margin:0;padding:7px 14px;font-size:15px;color:#000;background:var(--c);clip-path:polygon(0 0,88% 0,100% 100%,0 100%);width:78%;font-weight:800}
+  .row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px;padding:6px 12px;border-top:1px solid var(--line);align-items:center;cursor:pointer}
+  .row:first-of-type{border-top:0}
+  .row:hover{background:#1d1d22}
+  .row code{font-family:Consolas,"SFMono-Regular",Menlo,monospace;font-size:12.5px;color:var(--c);word-break:break-word;white-space:pre-wrap}
+  .row span{font-size:12.5px;color:#d6d6dd}
+  .flow{padding:12px 14px 14px;display:flex;flex-direction:column;align-items:stretch}
+  .node{border:1.5px solid var(--c);border-radius:10px;padding:7px 12px;background:#101013;text-align:center}
+  .node strong{display:block;font-family:Consolas,Menlo,monospace;font-size:13.5px;color:var(--c)}
+  .node small{color:#d6d6dd;font-size:12px}
+  .arrows{display:flex;justify-content:center;gap:26px;padding:4px 0;font-size:12px;font-weight:700}
+  .arrows .down{color:#ff8a2b}
+  .arrows .up{color:#27d3c3}
+  .section-title{column-span:all;margin:6px 0 16px;font-size:22px;font-weight:800;letter-spacing:2px;border-bottom:2px solid var(--line);padding-bottom:6px}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#f5c518;color:#000;padding:8px 16px;border-radius:8px;font-weight:700;font-size:13px;opacity:0;transition:.2s;pointer-events:none}
+  .toast.show{opacity:1}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 30px}
+  .empty{column-span:all;text-align:center;color:var(--muted);padding:40px}
+  @media (max-width:600px){main{padding:12px}h1{font-size:20px}}
+  @media print{header{position:static}body{background:#fff;color:#000}.card{background:#fff}.row span{color:#000}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>CHEAT <span>SHEET</span></h1>
+    <input id="q" type="search" placeholder="Buscar comando ou descrição… (ex: join, docker run, chmod)">
+  </div>
+  <nav id="tabs"></nav>
+</header>
+<main id="app"></main>
+<footer>Clique em qualquer linha para copiar o comando.</footer>
+<div class="toast" id="toast">Copiado!</div>
+
+<script>
+const COLORS=["#7ed321","#f5c518","#27d3c3","#ff8a2b","#d16bff","#6f86ff","#ff5d73","#4fc3f7"];
+
+const DATA=[
+{id:"linux",title:"LINUX",groups:[
+ {n:"Rede",i:[
+  ["dig -x [ip]","DNS reverso de um IP"],
+  ["dig [domínio]","Consulta DNS do domínio"],
+  ["host [domínio]","IP de um domínio"],
+  ["nslookup [domínio]","Informações do domínio"],
+  ["curl -O [url]","Baixa arquivo da URL"],
+  ["wget [url]","Baixa arquivo da URL"],
+  ["ifconfig","Mostra interfaces de rede"],
+  ["ip addr show","Mostra endereços IP"],
+  ["netstat -pltu","Portas ativas em escuta"],
+  ["ss -tulpn","Portas em escuta (moderno)"],
+  ["ping [host]","Testa conexão com host"],
+  ["traceroute [host]","Rota até o host"],
+  ["whois [domínio]","Dados de registro do domínio"]]},
+ {n:"Arquivos e Diretórios",i:[
+  ["ls / ls -la","Lista arquivos (-la: ocultos)"],
+  ["pwd","Mostra diretório atual"],
+  ["cd [dir] / cd ..","Entra / sai de diretório"],
+  ["mkdir -p [dir]","Cria diretório (e pais)"],
+  ["touch [arq]","Cria arquivo vazio"],
+  ["cp [a] [b]","Copia arquivo"],
+  ["cp -r [dir1] [dir2]","Copia diretório"],
+  ["mv [a] [b]","Move ou renomeia"],
+  ["rm [arq]","Remove arquivo"],
+  ["rm -rf [dir]","Remove diretório à força"],
+  ["cat [arq]","Mostra conteúdo"],
+  ["less [arq]","Lê com rolagem"],
+  ["head -n 10 [arq]","Primeiras 10 linhas"],
+  ["tail -f [arq]","Acompanha final do arquivo"],
+  ["ln -s [alvo] [link]","Cria link simbólico"],
+  ["diff [a] [b]","Compara dois arquivos"],
+  ["wc -l [arq]","Conta linhas"],
+  ["sort / uniq","Ordena / remove repetidas"],
+  ["cut -d',' -f1","Corta coluna do texto"]]},
+ {n:"Busca",i:[
+  ["find / -name [x]","Busca arquivo por nome"],
+  ["find . -size +100M","Arquivos maiores que 100MB"],
+  ["grep [padrão] [arq]","Busca texto no arquivo"],
+  ["grep -r [padrão] [dir]","Busca recursiva"],
+  ["locate [nome]","Busca rápida por nome"],
+  ["which [cmd]","Caminho do comando"]]},
+ {n:"Redirecionamento",i:[
+  ["cmd > arq","Grava saída (sobrescreve)"],
+  ["cmd >> arq","Acrescenta ao arquivo"],
+  ["cmd1 | cmd2","Envia saída ao próximo"],
+  ["cmd 2> erro.log","Redireciona erros"],
+  ["cmd | tee [arq]","Mostra e grava saída"],
+  ["cmd > /dev/null","Descarta a saída"]]},
+ {n:"Usuários e Grupos",i:[
+  ["adduser [user]","Cria usuário"],
+  ["userdel [user]","Remove usuário"],
+  ["usermod -aG [grupo] [user]","Adiciona usuário a grupo"],
+  ["groupadd [grupo]","Cria grupo"],
+  ["passwd [user]","Altera senha"],
+  ["id","Mostra dados do usuário"],
+  ["who / w","Quem está logado"],
+  ["last","Últimos logins"],
+  ["su - [user]","Troca de usuário"],
+  ["sudo [cmd]","Executa como root"]]},
+ {n:"Permissões",i:[
+  ["chmod 755 [arq]","Dono total, outros leem/executam"],
+  ["chmod 644 [arq]","Dono edita, outros leem"],
+  ["chmod 777 [arq]","Permissão total p/ todos"],
+  ["chmod +x [arq]","Torna executável"],
+  ["chown [user] [arq]","Muda dono"],
+  ["chown [user]:[grupo] [arq]","Muda dono e grupo"]]},
+ {n:"Processos",i:[
+  ["ps aux","Lista todos os processos"],
+  ["top / htop","Monitor de processos"],
+  ["kill [pid]","Encerra processo por ID"],
+  ["kill -9 [pid]","Força encerramento"],
+  ["pkill [nome]","Encerra por nome"],
+  ["killall [nome]","Encerra todos com o nome"],
+  ["lsof -i :[porta]","Quem usa a porta"],
+  ["jobs / bg / fg","Gerencia tarefas em 2º plano"],
+  ["nohup [cmd] &","Roda em segundo plano"]]},
+ {n:"Sistema",i:[
+  ["whoami","Usuário atual"],
+  ["hostname","Nome da máquina"],
+  ["uname -a","Info do kernel e sistema"],
+  ["uptime","Tempo ligado e carga"],
+  ["date / cal","Data e hora / calendário"],
+  ["history","Histórico de comandos"],
+  ["alias ll='ls -la'","Cria atalho de comando"],
+  ["man [cmd]","Manual do comando"],
+  ["export VAR=valor","Define variável de ambiente"],
+  ["shutdown -h now","Desliga agora"],
+  ["reboot","Reinicia o sistema"]]},
+ {n:"Hardware e Disco",i:[
+  ["lscpu","Info da CPU"],
+  ["free -h","Memória livre e usada"],
+  ["lsblk","Lista discos"],
+  ["lspci / lsusb","Dispositivos PCI / USB"],
+  ["dmesg","Mensagens de boot/kernel"],
+  ["df -h","Espaço livre nas partições"],
+  ["du -sh [dir]","Tamanho do diretório"],
+  ["fdisk -l","Partições do disco"],
+  ["mount [disp] [dir]","Monta um dispositivo"]]},
+ {n:"Compressão",i:[
+  ["gzip [arq]","Compacta em .gz"],
+  ["tar czf [a.tar.gz] [dir]","Cria tar.gz"],
+  ["tar xzf [a.tar.gz]","Extrai tar.gz"],
+  ["zip -r [a.zip] [dir]","Compacta em zip"],
+  ["unzip [a.zip]","Extrai zip"]]},
+ {n:"Pacotes",i:[
+  ["apt update","Atualiza lista de pacotes"],
+  ["apt install [pacote]","Instala pacote (APT)"],
+  ["apt remove [pacote]","Remove pacote"],
+  ["apt search [termo]","Busca pacote"],
+  ["dnf install [pacote]","Instala pacote (DNF)"],
+  ["rpm -qa","Lista pacotes rpm"]]},
+ {n:"SSH e Transferência",i:[
+  ["ssh [user]@[host]","Conecta ao servidor"],
+  ["ssh -p [porta] [user]@[host]","Conecta em porta específica"],
+  ["scp [arq] [user]@[host]:[dir]","Envia arquivo por SSH"],
+  ["rsync -avz [origem] [destino]","Sincroniza diretórios"]]},
+ {n:"Atalhos",i:[
+  ["Ctrl + C","Interrompe o comando"],
+  ["Ctrl + Z","Suspende o comando"],
+  ["Ctrl + D","Sai da sessão"],
+  ["Ctrl + L","Limpa a tela"],
+  ["Ctrl + R","Busca no histórico"],
+  ["Ctrl + A / E","Início / fim da linha"],
+  ["Ctrl + U / K","Apaga antes / depois do cursor"],
+  ["!!","Repete último comando"],
+  ["Tab","Autocompleta"]]}
+]},
+
+{id:"docker",title:"DOCKER",groups:[
+ {n:"Imagens",i:[
+  ["docker images","Lista imagens"],
+  ["docker pull [img]","Baixa imagem"],
+  ["docker build -t [nome] .","Constrói imagem do Dockerfile"],
+  ["docker tag [img] [novo]","Cria nova tag"],
+  ["docker push [img]","Envia ao registry"],
+  ["docker rmi [img]","Remove imagem"],
+  ["docker history [img]","Camadas da imagem"]]},
+ {n:"Containers",i:[
+  ["docker run [img]","Cria e executa container"],
+  ["docker run -d -p 8080:80 [img]","Segundo plano + mapeia porta"],
+  ["docker run --name [n] [img]","Define nome do container"],
+  ["docker run --rm [img]","Remove ao terminar"],
+  ["docker run -e VAR=x [img]","Passa variável de ambiente"],
+  ["docker ps","Containers ativos"],
+  ["docker ps -a","Todos os containers"],
+  ["docker stop [c]","Para container"],
+  ["docker start [c]","Inicia container parado"],
+  ["docker restart [c]","Reinicia container"],
+  ["docker rm [c]","Remove container"],
+  ["docker logs -f [c]","Acompanha logs"],
+  ["docker exec -it [c] bash","Abre terminal no container"],
+  ["docker inspect [c]","Detalhes em JSON"],
+  ["docker stats","Uso de CPU e memória"],
+  ["docker cp [c]:[orig] [dest]","Copia arquivos"]]},
+ {n:"Volumes e Redes",i:[
+  ["docker volume ls","Lista volumes"],
+  ["docker volume create [v]","Cria volume"],
+  ["docker run -v [v]:[/dir] [img]","Monta volume"],
+  ["docker volume rm [v]","Remove volume"],
+  ["docker network ls","Lista redes"],
+  ["docker network create [n]","Cria rede"],
+  ["docker network connect [n] [c]","Conecta container à rede"]]},
+ {n:"Docker Compose",i:[
+  ["docker compose up -d","Sobe os serviços"],
+  ["docker compose down","Derruba os serviços"],
+  ["docker compose ps","Lista serviços"],
+  ["docker compose logs -f","Acompanha logs"],
+  ["docker compose build","Reconstrói imagens"],
+  ["docker compose exec [s] bash","Terminal no serviço"]]},
+ {n:"Limpeza",i:[
+  ["docker system prune","Remove itens não usados"],
+  ["docker image prune","Remove imagens órfãs"],
+  ["docker container prune","Remove containers parados"],
+  ["docker volume prune","Remove volumes sem uso"]]},
+ {n:"Dockerfile",i:[
+  ["FROM [img]","Imagem base"],
+  ["WORKDIR /app","Define diretório de trabalho"],
+  ["COPY . .","Copia arquivos p/ imagem"],
+  ["RUN [cmd]","Executa no build"],
+  ["ENV [VAR]=[v]","Define variável de ambiente"],
+  ["EXPOSE 8080","Documenta a porta"],
+  ["CMD [\"cmd\"]","Comando padrão ao iniciar"],
+  ["ENTRYPOINT [\"cmd\"]","Comando fixo de entrada"]]}
+]},
+
+{id:"java",title:"JAVA",groups:[
+ {n:"Compilar e Executar",i:[
+  ["java -version","Versão do Java"],
+  ["javac Main.java","Compila o código"],
+  ["java Main","Executa a classe"],
+  ["java -jar app.jar","Executa um JAR"],
+  ["mvn clean install","Build com Maven"],
+  ["mvn test","Roda testes (Maven)"],
+  ["gradle build","Build com Gradle"]]},
+ {n:"Estrutura Básica",i:[
+  ["package com.app;","Define o pacote"],
+  ["import java.util.*;","Importa classes"],
+  ["public class Main {}","Declara uma classe"],
+  ["public static void main(String[] a)","Ponto de entrada"],
+  ["System.out.println(x);","Imprime no console"],
+  ["Scanner sc = new Scanner(System.in);","Lê entrada do usuário"]]},
+ {n:"Tipos e Variáveis",i:[
+  ["int / long","Inteiros"],
+  ["double / float","Decimais"],
+  ["boolean","Verdadeiro/falso"],
+  ["char / String","Caractere / texto"],
+  ["var x = 10;","Tipo inferido"],
+  ["final int X = 5;","Constante"]]},
+ {n:"Controle e Laços",i:[
+  ["if / else if / else","Condição"],
+  ["switch (x) { case 1: … }","Múltiplas opções"],
+  ["for (int i=0;i<n;i++)","Laço contado"],
+  ["for (String s : lista)","Percorre coleção"],
+  ["while (cond) {}","Repete enquanto verdadeiro"],
+  ["do {} while (cond);","Executa ao menos 1 vez"],
+  ["break / continue","Sai / pula iteração"]]},
+ {n:"Exceções",i:[
+  ["try { } catch (Exception e) { }","Trata erros"],
+  ["finally { }","Sempre executa"],
+  ["throw new Exception(\"msg\");","Lança exceção"],
+  ["throws Exception","Declara exceção no método"]]},
+ {n:"Coleções e Streams",i:[
+  ["List<String> l = new ArrayList<>();","Lista dinâmica"],
+  ["Map<K,V> m = new HashMap<>();","Chave → valor"],
+  ["Set<T> s = new HashSet<>();","Conjunto sem repetição"],
+  ["Optional<T>","Valor que pode ser nulo"],
+  ["lista.stream().filter(...).map(...)","Processa coleção"],
+  ["x -> x * 2","Expressão lambda"]]}
+]},
+
+{id:"sql",title:"POSTGRESQL",groups:[
+ {n:"Boas Práticas: Prefixos",i:[
+  ["tb_usuarios","tb_ → nome de tabela"],
+  ["id_usuario","id_ → chave primária da tabela"],
+  ["cd_usuario","cd_ → código (chave estrangeira)"],
+  ["vl_salario","vl_ → valor decimal (dinheiro, medidas)"],
+  ["nr_idade","nr_ → número inteiro"],
+  ["tx_descricao","tx_ → texto (strings em geral)"],
+  ["fl_ativo","fl_ → flag (verdadeiro/falso)"],
+  ["dt_nascimento","dt_ → data ou data e hora"]]},
+ {n:"Boas Práticas: Tipos Numéricos",i:[
+  ["Sempre usar NUMERIC","Controla espaço e precisão"],
+  ["vl_salario NUMERIC(12,2)","Decimal: 12 dígitos, 2 casas"],
+  ["nr_idade NUMERIC(3)","Inteiro de até 3 dígitos"],
+  ["id_usuario NUMERIC(10)","Chave primária com tamanho definido"],
+  ["cd_usuario NUMERIC(10)","FK com o mesmo tipo da PK"],
+  ["NUMERIC(precisão, escala)","Total de dígitos, casas decimais"]]},
+ {n:"Boas Práticas: Exemplo Completo",i:[
+  ["CREATE TABLE tb_usuarios (","Tabela com prefixo tb_"],
+  ["  id_usuario NUMERIC(10) PRIMARY KEY,","PK com id_"],
+  ["  tx_nome VARCHAR(100) NOT NULL,","Texto com tx_"],
+  ["  nr_idade NUMERIC(3),","Inteiro com nr_"],
+  ["  vl_salario NUMERIC(12,2) DEFAULT 0,","Valor com vl_"],
+  ["  fl_ativo BOOLEAN DEFAULT TRUE,","Flag com fl_"],
+  ["  dt_nascimento DATE","Data com dt_"],
+  [");","Fecha a tabela"],
+  ["cd_usuario NUMERIC(10) REFERENCES tb_usuarios(id_usuario)","FK com cd_ apontando p/ id_"]]},
+ {n:"Consultas (SELECT)",i:[
+  ["SELECT * FROM tabela;","Retorna todas as colunas"],
+  ["SELECT col1, col2 FROM t;","Colunas específicas"],
+  ["SELECT DISTINCT col FROM t;","Valores sem repetição"],
+  ["WHERE col = valor","Filtra linhas (rows)"],
+  ["AND / OR / NOT","Combina condições"],
+  ["col LIKE 'a%'","Busca por padrão"],
+  ["col IN (1,2,3)","Está em uma lista"],
+  ["col BETWEEN 1 AND 10","Dentro de um intervalo"],
+  ["col IS NULL","Valor nulo"],
+  ["ORDER BY col DESC","Ordena resultado"],
+  ["LIMIT 10 OFFSET 20","Limita e pagina"],
+  ["col AS apelido","Renomeia coluna"]]},
+ {n:"Joins",i:[
+  ["INNER JOIN t2 ON t1.id = t2.t1_id","Só registros em ambas"],
+  ["LEFT JOIN t2 ON …","Todos da esquerda + casados"],
+  ["RIGHT JOIN t2 ON …","Todos da direita + casados"],
+  ["FULL JOIN t2 ON …","Todos de ambas as tabelas"],
+  ["CROSS JOIN t2","Produto cartesiano"]]},
+ {n:"Agregação",i:[
+  ["COUNT(*)","Conta linhas"],
+  ["SUM(col)","Soma valores"],
+  ["AVG(col)","Média"],
+  ["MIN(col)","Menor valor"],
+  ["MAX(col)","Maior valor"],
+  ["GROUP BY col","Agrupa linhas"],
+  ["HAVING COUNT(*) > 1","Filtra grupos"]]},
+ {n:"Subquery e CTE",i:[
+  ["WHERE col IN (SELECT …)","Subquery no filtro"],
+  ["FROM (SELECT …) AS sub","Subquery como tabela"],
+  ["WHERE EXISTS (SELECT 1 …)","Verifica existência"],
+  ["WITH nome AS (SELECT …) SELECT * FROM nome;","CTE: consulta nomeada"],
+  ["WITH RECURSIVE …","CTE recursiva (hierarquias)"]]},
+ {n:"Banco e Tabelas (DDL)",i:[
+  ["CREATE DATABASE nome;","Cria banco de dados"],
+  ["DROP DATABASE nome;","Remove banco"],
+  ["CREATE TABLE t (id INT, nome TEXT);","Cria tabela"],
+  ["ALTER TABLE t ADD COLUMN col TEXT;","Adiciona coluna"],
+  ["ALTER TABLE t DROP COLUMN col;","Remove coluna"],
+  ["ALTER TABLE t ALTER COLUMN col TYPE INT;","Muda tipo da coluna"],
+  ["ALTER TABLE t RENAME TO novo;","Renomeia tabela"],
+  ["DROP TABLE t;","Remove tabela"],
+  ["TRUNCATE TABLE t;","Apaga todas as linhas"]]},
+ {n:"Constraints",i:[
+  ["PRIMARY KEY (id)","Identificador único da linha"],
+  ["FOREIGN KEY (x_id) REFERENCES x(id)","Chave estrangeira"],
+  ["CHECK (idade >= 18)","Valida valor"],
+  ["UNIQUE (email)","Valor único"],
+  ["NOT NULL","Não aceita nulo"],
+  ["DEFAULT 'ativo'","Valor padrão"],
+  ["ALTER TABLE t ADD CONSTRAINT nome …","Adiciona constraint"],
+  ["ON DELETE CASCADE","Apaga filhos junto"]]},
+ {n:"Sequences",i:[
+  ["CREATE SEQUENCE seq START 1;","Cria sequência"],
+  ["nextval('seq')","Próximo valor"],
+  ["currval('seq')","Valor atual"],
+  ["setval('seq', 100)","Define valor"],
+  ["DEFAULT nextval('seq')","Usa sequência como padrão"],
+  ["id SERIAL PRIMARY KEY","Auto incremento"],
+  ["GENERATED ALWAYS AS IDENTITY","Auto incremento moderno"]]},
+ {n:"Manipulação (DML)",i:[
+  ["INSERT INTO t (c1,c2) VALUES (v1,v2);","Insere linha"],
+  ["UPDATE t SET c = v WHERE …;","Atualiza linhas"],
+  ["DELETE FROM t WHERE …;","Remove linhas"],
+  ["… RETURNING *;","Retorna linhas afetadas"]]},
+ {n:"Terminal psql",i:[
+  ["psql -U user -d banco","Conecta ao banco"],
+  ["\\l","Lista bancos"],
+  ["\\c banco","Troca de banco"],
+  ["\\dt","Lista tabelas"],
+  ["\\d tabela","Estrutura da tabela"],
+  ["\\du","Lista usuários"],
+  ["\\i arquivo.sql","Executa script"],
+  ["\\q","Sai do psql"]]}
+]},
+
+{id:"ts",title:"TYPESCRIPT",groups:[
+ {n:"Arquitetura: Fluxo de Ida e Volta",flow:[
+  ["Front end","Envia a requisição e exibe a resposta"],
+  ["server.ts","Inicia o app"],
+  ["/router","Verbo + rota"],
+  ["/controller","req → res (HTTP)"],
+  ["/service","Regra de negócio"],
+  ["/repository","Só SQL"],
+  ["/bancoDados","Pool + classe base"],
+  ["PostgreSQL","Executa o SQL e responde"]]},
+ {n:"Arquitetura: server.ts",i:[
+  ["O que é","Ponto de entrada que sobe o servidor"],
+  ["const app = express();","Instancia o app"],
+  ["app.use(express.json());","Lê o corpo JSON"],
+  ["app.use(cors());","Libera acesso entre origens"],
+  ["app.use('/usuarios', usuarioRouter);","Monta cada router"],
+  ["app.listen(3000);","Sobe o servidor na porta"]]},
+ {n:"Arquitetura: /router",i:[
+  ["O que é","Mapa de rotas, sem lógica"],
+  ["const router = Router();","Um arquivo por recurso"],
+  ["router.get('/', ctrl.listar);","GET → método do controller"],
+  ["router.post('/', ctrl.criar);","POST → criar"],
+  ["router.put('/:id', ctrl.atualizar);","PUT → atualizar"],
+  ["router.delete('/:id', ctrl.excluir);","DELETE → excluir"],
+  ["export default router;","Exporta o router"]]},
+ {n:"Arquitetura: /controller",i:[
+  ["O que é","Classe que fala HTTP"],
+  ["class UsuarioController { }","Um controller por recurso"],
+  ["listar(req, res) / criar / atualizar / excluir","Um método por rota"],
+  ["req.params / req.body","Lê parâmetros e corpo"],
+  ["service.criar(dados)","Chama o service"],
+  ["res.status(200).json(dados)","Responde ao cliente"],
+  ["try / catch → 400, 404, 500","Trata e devolve erros"]]},
+ {n:"Arquitetura: /service",i:[
+  ["O que é","Onde ficam as regras do sistema"],
+  ["class UsuarioService { }","Um service por recurso"],
+  ["constructor(repo: UsuarioRepository)","Recebe o repository"],
+  ["Validar dados","Checa campos obrigatórios"],
+  ["Aplicar regras","E-mail duplicado, hash de senha"],
+  ["throw new Error('msg')","Lança erros ao controller"],
+  ["Sem req, res ou SQL","Não conhece HTTP nem banco"]]},
+ {n:"Arquitetura: /repository",i:[
+  ["O que é","Camada de acesso a dados"],
+  ["class UsuarioRepository extends BancoDados","Herda a classe base"],
+  ["Um método por operação","buscar, inserir, atualizar, excluir"],
+  ["this.query('SELECT * FROM tb_usuarios WHERE id_usuario = $1', [id])","SQL parametrizado"],
+  ["return rows","Retorna dados puros"]]},
+ {n:"Arquitetura: /bancoDados",i:[
+  ["Pool.ts","Cria e exporta o pool único"],
+  ["new Pool({ host, user, password, database, port, max })","Config lida do .env"],
+  ["bancoDados.ts","Classe base dos repositories"],
+  ["query(sql, params)","Executa SQL parametrizado"],
+  ["BEGIN / COMMIT / ROLLBACK","Controle de transações"]]},
+ {n:"Instalação e Execução",i:[
+  ["npm i -D typescript","Instala o TypeScript"],
+  ["npx tsc --init","Cria tsconfig.json"],
+  ["npx tsc","Compila para JavaScript"],
+  ["npx tsc --watch","Compila ao salvar"],
+  ["npx ts-node app.ts","Executa direto"],
+  ["npx tsx app.ts","Executa direto (rápido)"]]},
+ {n:"Tipos Básicos",i:[
+  ["let n: number = 1;","Número"],
+  ["let s: string = 'a';","Texto"],
+  ["let b: boolean = true;","Booleano"],
+  ["let a: number[] = [1,2];","Array tipado"],
+  ["let t: [string, number];","Tupla"],
+  ["let x: any;","Qualquer tipo (evite)"],
+  ["let u: unknown;","Tipo desconhecido (seguro)"],
+  ["void / never","Sem retorno / nunca retorna"],
+  ["string | number","União de tipos"],
+  ["let c: 'a' | 'b';","Tipo literal"]]},
+ {n:"Tipos Customizados",i:[
+  ["type Id = number;","Alias de tipo"],
+  ["interface User { nome: string }","Contrato de objeto"],
+  ["enum Status { Ativo, Inativo }","Conjunto de constantes"],
+  ["prop?: string","Propriedade opcional"],
+  ["readonly id: number","Somente leitura"],
+  ["Array<T> / Promise<T>","Tipos genéricos"],
+  ["function f<T>(x: T): T","Função genérica"],
+  ["Partial<T> / Pick / Omit","Tipos utilitários"],
+  ["valor as Tipo","Asserção de tipo"]]},
+ {n:"Funções",i:[
+  ["function soma(a: number, b: number): number","Função tipada"],
+  ["const f = (x: number) => x * 2;","Arrow function"],
+  ["function f(a: number, b = 1)","Parâmetro padrão"],
+  ["async function f(): Promise<T>","Função assíncrona"],
+  ["await promessa","Espera resultado"]]},
+ {n:"Laços e Controle",i:[
+  ["for (let i=0;i<n;i++) {}","Laço contado"],
+  ["for (const x of lista) {}","Percorre valores"],
+  ["for (const k in obj) {}","Percorre chaves"],
+  ["while (cond) {}","Repete enquanto verdadeiro"],
+  ["lista.forEach(x => …)","Executa p/ cada item"],
+  ["lista.map / filter / reduce","Transforma / filtra / acumula"]]},
+ {n:"Módulos",i:[
+  ["import { x } from './arq';","Importa"],
+  ["export const x = 1;","Exporta"],
+  ["export default Classe;","Exportação padrão"]]},
+ {divider:"ORIENTAÇÃO A OBJETOS"},
+ {n:"Classe e Objeto",i:[
+  ["class Pessoa { }","Molde de objetos"],
+  ["new Pessoa()","Cria objeto (instância)"],
+  ["constructor(nome) { }","Inicializa o objeto"],
+  ["this.nome","Referência ao próprio objeto"],
+  ["static contador = 0","Pertence à classe"]]},
+ {n:"Atributos e Variáveis",i:[
+  ["nome: string;","Atributo da classe"],
+  ["private saldo: number;","Atributo encapsulado"],
+  ["var x = 1;","Variável (escopo de função)"],
+  ["let x = 1;","Variável (escopo de bloco)"],
+  ["const X = 1;","Constante"],
+  ["get nome() / set nome(v)","Getter e setter"]]},
+ {n:"Métodos e Funções",i:[
+  ["falar(): void { }","Método (função da classe)"],
+  ["function soma(a, b) { }","Função independente"],
+  ["return valor;","Devolve resultado"],
+  ["super.metodo()","Chama método do pai"]]},
+ {n:"Tipagem",i:[
+  ["let x: number","Tipo explícito"],
+  ["let y = 'a'","Tipo inferido"],
+  ["x instanceof Classe","Verifica tipo do objeto"],
+  ["typeof x","Tipo primitivo"]]},
+ {n:"Interface e Enum",i:[
+  ["interface Animal { som(): void }","Contrato de métodos"],
+  ["class Cao implements Animal","Cumpre a interface"],
+  ["enum Dia { SEG, TER }","Valores nomeados fixos"],
+  ["Dia.SEG","Usa valor do enum"]]},
+ {n:"Herança",i:[
+  ["class Cao extends Animal","Herda do pai"],
+  ["super(nome)","Chama construtor do pai"],
+  ["protected","Visível nas filhas"],
+  ["Animal → Cao, Gato","Pai e subclasses"]]},
+ {n:"Abstração",i:[
+  ["abstract class Forma { }","Não pode ser instanciada"],
+  ["abstract area(): number;","Método sem corpo"],
+  ["Filha implementa o abstrato","Obrigatório na subclasse"]]},
+ {n:"Polimorfismo e Override",i:[
+  ["override falar() { }","Reescreve método do pai"],
+  ["Animal a = new Cao();","Pai referencia filho"],
+  ["a.falar()","Executa versão do filho"],
+  ["Sobrecarga (overload)","Mesmo nome, parâmetros diferentes"]]},
+ {n:"Encapsulamento",i:[
+  ["public","Acesso livre"],
+  ["private","Só dentro da classe"],
+  ["protected","Classe e subclasses"],
+  ["readonly","Não pode ser alterado"]]},
+ {n:"Laços de Repetição",i:[
+  ["for (i = 0; i < n; i++)","Quando sabe quantas vezes"],
+  ["for (x of lista)","Percorre cada item"],
+  ["while (cond)","Testa antes de repetir"],
+  ["do { } while (cond)","Executa ao menos 1 vez"],
+  ["break / continue","Sai / pula volta"]]}
+]}
+];
+
+const tabs=document.getElementById('tabs'), app=document.getElementById('app'), q=document.getElementById('q'), toast=document.getElementById('toast');
+let current='all';
+
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+
+function render(){
+  app.innerHTML='';
+  const term=q.value.trim().toLowerCase();
+  let total=0;
+  DATA.forEach(sec=>{
+    if(!term && current!=='all' && current!==sec.id) return;
+    const cards=[];let pending=null;const push=c=>{if(pending){cards.push(el('div','section-title',pending));pending=null}cards.push(c)};
+    sec.groups.forEach((g,gi)=>{
+      const color=COLORS[gi%COLORS.length];
+      if(g.divider){pending=g.divider;return;}
+      if(g.flow){
+        const hit=!term||sec.title.toLowerCase().includes(term)||g.n.toLowerCase().includes(term)||g.flow.some(f=>f[0].toLowerCase().includes(term)||f[1].toLowerCase().includes(term));
+        if(!hit) return;
+        const fc=el('section','card'); fc.style.setProperty('--c',color);
+        fc.appendChild(el('h2','',g.n));
+        const box=el('div','flow');
+        g.flow.forEach((f,k)=>{
+          const node=el('div','node');
+          node.appendChild(el('strong','',f[0]));
+          node.appendChild(el('small','',f[1]));
+          box.appendChild(node);
+          if(k<g.flow.length-1){
+            const ar=el('div','arrows');
+            ar.appendChild(el('span','down','↓ requisição'));
+            ar.appendChild(el('span','up','↑ resposta'));
+            box.appendChild(ar);
+          }
+        });
+        fc.appendChild(box); push(fc); total++; return;
+      }
+      const rows=g.i.filter(r=>!term||sec.title.toLowerCase().includes(term)||r[0].toLowerCase().includes(term)||r[1].toLowerCase().includes(term)||g.n.toLowerCase().includes(term));
+      if(!rows.length) return;
+      const card=el('section','card'); card.style.setProperty('--c',color);
+      card.appendChild(el('h2','',g.n));
+      rows.forEach(r=>{
+        const row=el('div','row'); row.title='Clique para copiar';
+        row.appendChild(el('code','',r[0])); row.appendChild(el('span','',r[1]));
+        row.addEventListener('click',()=>copy(r[0]));
+        card.appendChild(row); total++;
+      });
+      push(card);
+    });
+    if(cards.length){
+      if(current==='all'||term) app.appendChild(el('div','section-title',sec.title));
+      cards.forEach(c=>app.appendChild(c));
+    }
+  });
+  if(!total) app.appendChild(el('div','empty','Nenhum comando encontrado.'));
+}
+
+function copy(t){
+  const done=()=>{toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),900)};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,done)}
+  else{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();done()}
+}
+
+function buildTabs(){
+  [{id:'all',title:'Todos'},...DATA].forEach(s=>{
+    const b=el('button',s.id===current?'on':'',s.id==='all'?'Todos':s.title.charAt(0)+s.title.slice(1).toLowerCase());
+    b.addEventListener('click',()=>{current=s.id;[...tabs.children].forEach(x=>x.classList.remove('on'));b.classList.add('on');render();window.scrollTo({top:0})});
+    tabs.appendChild(b);
+  });
+}
+q.addEventListener('input',render);
+buildTabs();render();
+</script>
+</body>
+</html>
